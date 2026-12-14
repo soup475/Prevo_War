@@ -94,6 +94,70 @@
 
   #catlinks { border: 1px solid #a2a9b1; background: #f8f9fa; padding: 0.4em 0.6em; margin-top: 1.5em; font-size: 0.85em; }
   #footer { margin-left: 11.8em; padding: 1.5em 2em; font-size: 0.78em; color: #54595d; }
+   /* ---- Fix oversized flags and images ---- */
+  #mw-content-text img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Small inline flags in lists, paragraphs, and tables */
+  #mw-content-text li > img,
+  #mw-content-text p > img,
+  #mw-content-text td > img,
+  #mw-content-text th > img,
+  #mw-content-text li a > img,
+  #mw-content-text .flag img,
+  #mw-content-text .flagicon img,
+  #mw-content-text img.flag {
+    width: auto !important;
+    height: auto !important;
+    max-width: 60px !important;
+    max-height: 32px !important;
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+
+  /* Infobox main image / coat of arms */
+  table.infobox .infobox-image img {
+    width: auto !important;
+    height: auto !important;
+    max-width: 280px !important;
+    max-height: 280px !important;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* Thumbnails and figures */
+  figure.thumb img,
+  div.thumb img,
+  .thumbinner img {
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Galleries */
+  #mw-content-text ul.gallery {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 1em 0;
+    padding: 0;
+  }
+  #mw-content-text ul.gallery li {
+    border: 1px solid #c8ccd1;
+    background: #f8f9fa;
+    padding: 4px;
+    text-align: center;
+    max-width: 160px;
+  }
+  #mw-content-text ul.gallery img {
+    width: 140px !important;
+    max-height: 140px !important;
+    height: auto !important;
+    object-fit: contain;
+  }
 </style>
 </head>
 <body>
