@@ -60,47 +60,122 @@
   #mw-content-text li { margin-bottom: 0.2em; }
   sup.reference { font-size: 0.8em; }
 
+  /* ---- Table of Contents ---- */
   #toc { display: inline-block; border: 1px solid #c8ccd1; background: #f8f9fa; padding: 0.7em 1.4em 0.7em 1em; font-size: 0.95em; margin: 1em 0; }
   #toc .toctitle { text-align: center; font-weight: bold; }
   #toc ul { list-style: none; margin: 0.4em 0 0 0; }
   #toc ul ul { margin-left: 1.4em; }
   #toc li { margin: 0.15em 0; }
+  #toc .tocnumber { color: #202122; margin-right: 0.5em; }
 
-  table.infobox {
-    float: right; clear: right; width: 315px;
-    border: 1px solid #c8ccd1; background: #f8f9fa;
-    font-size: 0.86em; line-height: 1.5;
-    margin: 0 0 1em 1.4em; padding: 3px; border-spacing: 3px;
+  /* ---- Base Infobox & Wikipedia War Infobox ---- */
+  table.infobox,
+  .infobox {
+    float: right !important;
+    clear: right !important;
+    width: 315px !important;
+    max-width: 315px !important;
+    min-width: 300px !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+    margin: 0 0 1.2em 1.4em !important;
+    padding: 0 !important;
+    border: 1px solid #a2a9b1 !important;
+    background: #f8f9fa !important;
+    color: #202122 !important;
+    font-size: 0.86em !important;
+    line-height: 1.45 !important;
+    box-sizing: border-box !important;
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
   }
-  table.infobox th, table.infobox td { vertical-align: top; padding: 2px 4px; }
-  .infobox > caption, tr.infobox-header th { text-align: center; font-size: 1.25em; font-weight: bold; background: #dfedff; padding: 4px 6px; }
-  tr.infobox-subheader th { text-align: center; background: #eaf3ff; font-size: 1em; font-weight: bold; padding: 3px 6px; }
-  tr.infobox-section th { text-align: center; background: #eaf3ff; font-weight: bold; padding: 3px 6px; }
-  tr.infobox-row th { text-align: left; white-space: nowrap; width: 40%; padding-left: 0.6em; font-weight: bold; vertical-align: top; }
-  tr.infobox-row td { text-align: left; }
-  .infobox-image { text-align: center; }
-  .infobox-image img { border: 1px solid #c8ccd1; max-width: 100%; height: auto; }
-  .infobox-caption { text-align: center; font-size: 0.92em; color: #54595d; padding: 2px 6px 4px; }
 
-  figure.thumb { margin: 0.5em 0 1em 1.4em; float: right; clear: right; width: 260px; border: 1px solid #c8ccd1; background: #f8f9fa; padding: 4px; }
-  figure.thumb img { width: 100%; border: none; }
-  figure.thumb figcaption { font-size: 0.85em; color: #54595d; line-height: 1.4; }
-  figure.thumb.left { float: left; margin: 0.5em 1.4em 1em 0; }
+  table.infobox th, table.infobox td {
+    vertical-align: top;
+    padding: 4px 6px !important;
+  }
 
-  .reflist { font-size: 0.9em; column-width: 30em; }
-  .reflist ol { margin-left: 1.6em; }
-  .reflist li { margin-bottom: 0.3em; }
-  cite { font-style: italic; }
+  table.infobox caption,
+  table.infobox .infobox-title {
+    background: #dfedff !important;
+    color: #202122 !important;
+    font-size: 1.18em !important;
+    font-weight: bold !important;
+    text-align: center !important;
+    padding: 6px 8px !important;
+    border-bottom: 1px solid #a2a9b1 !important;
+  }
 
-  #catlinks { border: 1px solid #a2a9b1; background: #f8f9fa; padding: 0.4em 0.6em; margin-top: 1.5em; font-size: 0.85em; }
-  #footer { margin-left: 11.8em; padding: 1.5em 2em; font-size: 0.78em; color: #54595d; }
-   /* ---- Fix oversized flags and images ---- */
+  tr.infobox-subheader th,
+  .infobox-subheader {
+    background: #eaf3ff !important;
+    text-align: center !important;
+    font-weight: bold !important;
+    padding: 4px 6px !important;
+    border-bottom: 1px solid #c8ccd1 !important;
+  }
+
+  tr.infobox-section th,
+  th.infobox-header,
+  .infobox-header {
+    background: #dfedff !important;
+    text-align: center !important;
+    font-weight: bold !important;
+    padding: 5px 6px !important;
+    border-top: 1px solid #a2a9b1 !important;
+    border-bottom: 1px solid #c8ccd1 !important;
+  }
+
+  tr.infobox-row th,
+  th.infobox-label {
+    text-align: left !important;
+    white-space: normal !important;
+    width: 38% !important;
+    padding-left: 6px !important;
+    font-weight: bold !important;
+    vertical-align: top !important;
+  }
+
+  tr.infobox-row td,
+  td.infobox-data {
+    text-align: left !important;
+    vertical-align: top !important;
+  }
+
+  .infobox-image, .infobox-image td {
+    text-align: center !important;
+    padding: 4px !important;
+  }
+  .infobox-caption {
+    text-align: center;
+    font-size: 0.92em;
+    color: #54595d;
+    padding: 2px 6px 4px;
+  }
+  .infobox-below {
+    text-align: center;
+    border-top: 1px solid #c8ccd1;
+  }
+
+  /* Main infobox picture / coat of arms */
+  table.infobox .infobox-image img {
+    width: auto !important;
+    height: auto !important;
+    max-width: 280px !important;
+    max-height: 280px !important;
+    display: block !important;
+    margin: 0 auto !important;
+    border: 1px solid #c8ccd1 !important;
+  }
+
+  /* Fix oversized flags and inline images everywhere */
   #mw-content-text img {
     max-width: 100%;
     height: auto;
   }
 
-  /* Small inline flags in lists, paragraphs, and tables */
+  /* Small flags in lists, paragraphs, tables, and infoboxes */
   #mw-content-text li > img,
   #mw-content-text p > img,
   #mw-content-text td > img,
@@ -108,33 +183,83 @@
   #mw-content-text li a > img,
   #mw-content-text .flag img,
   #mw-content-text .flagicon img,
-  #mw-content-text img.flag {
+  #mw-content-text img.flag,
+  table.infobox td img,
+  table.infobox th img,
+  table.infobox li img {
     width: auto !important;
     height: auto !important;
     max-width: 60px !important;
     max-height: 32px !important;
+    vertical-align: middle !important;
+    margin-right: 4px !important;
+  }
+  .flagicon img {
+    width: 23px;
+    height: auto;
+    border: none;
     vertical-align: middle;
     margin-right: 4px;
   }
 
-  /* Infobox main image / coat of arms */
-  table.infobox .infobox-image img {
+  /* Nested tables inside war infobox */
+  table.infobox table {
+    width: 100% !important;
+    max-width: 100% !important;
+    border: none !important;
+    background: transparent !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    margin: 0 !important;
+    font-size: 100% !important;
+  }
+  table.infobox table td,
+  table.infobox table th {
+    padding: 3px 4px !important;
+    vertical-align: top !important;
+    border: none !important;
+    background: transparent !important;
     width: auto !important;
-    height: auto !important;
-    max-width: 280px !important;
-    max-height: 280px !important;
-    display: block;
-    margin: 0 auto;
+  }
+  table.infobox table td {
+    width: 50% !important;
   }
 
-  /* Thumbnails and figures */
-  figure.thumb img,
-  div.thumb img,
-  .thumbinner img {
-    width: auto !important;
-    max-width: 100% !important;
-    height: auto !important;
+  /* Two-column side-by-side Belligerents layout */
+  .belligerents-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px 8px !important;
+    padding: 4px 6px !important;
+    text-align: left !important;
   }
+  .belligerents-grid .belligerent-faction {
+    min-width: 0;
+    padding-right: 5px;
+    border-right: 1px solid #c8ccd1;
+  }
+  .belligerents-grid .belligerent-faction:nth-child(2n) {
+    border-right: none;
+    padding-right: 0;
+  }
+  .belligerents-grid .belligerent-faction:nth-child(3) {
+    grid-column: 1 / -1;
+    border-right: none;
+    border-top: 1px solid #c8ccd1;
+    padding-top: 4px;
+  }
+  .bellig-list { text-align: left; }
+  .bellig-list p { margin: 2px 0 !important; }
+  .bellig-list ul { list-style: none !important; margin: 1px 0 4px 0 !important; padding: 0 !important; }
+  .bellig-list li { margin: 1px 0 !important; line-height: 1.35 !important; }
+  .bellig-cat { font-weight: bold !important; margin: 2px 0 !important; }
+  .flag-note { font-size: 0.9em; color: #54595d; }
+
+  /* Thumbnails and figures */
+  figure.thumb { margin: 0.5em 0 1em 1.4em; float: right; clear: right; width: 260px; border: 1px solid #c8ccd1; background: #f8f9fa; padding: 4px; }
+  figure.thumb img, div.thumb img, .thumbinner img { width: auto !important; max-width: 100% !important; height: auto !important; border: none; }
+  figure.thumb figcaption { font-size: 0.85em; color: #54595d; line-height: 1.4; }
+  figure.thumb.left { float: left; margin: 0.5em 1.4em 1em 0; }
 
   /* Galleries */
   #mw-content-text ul.gallery {
@@ -158,6 +283,15 @@
     height: auto !important;
     object-fit: contain;
   }
+
+  /* References */
+  .reflist { font-size: 0.9em; column-width: 30em; }
+  .reflist ol { margin-left: 1.6em; }
+  .reflist li { margin-bottom: 0.3em; }
+  cite { font-style: italic; }
+
+  #catlinks { border: 1px solid #a2a9b1; background: #f8f9fa; padding: 0.4em 0.6em; margin-top: 1.5em; font-size: 0.85em; }
+  #footer { margin-left: 11.8em; padding: 1.5em 2em; font-size: 0.78em; color: #54595d; }
 </style>
 </head>
 <body>
@@ -192,11 +326,11 @@
 <script>
 /* Maps the clean wiki key to the actual uploaded filename + display title */
 const ARTICLES = {
-  "Prevo_War":            { file: "Prevo_War (2).html",            title: "Prevo War" },
-  "Vrhovi_incident":      { file: "Vrhovi_incident (1).html",      title: "Vrhovi incident" },
-  "Battle_of_Beli_Kamen": { file: "Battle_of_Beli_Kamen (1).html", title: "Battle of Beli Kamen" },
+  "Prevo_War":               { file: "Prevo_War (2).html",               title: "Prevo War" },
+  "Vrhovi_incident":         { file: "Vrhovi_incident (1).html",         title: "Vrhovi incident" },
+  "Battle_of_Beli_Kamen":    { file: "Battle_of_Beli_Kamen (1).html",    title: "Battle of Beli Kamen" },
   "Operation_Zeljezni_Dagh": { file: "Operation_Zeljezni_Dagh (1).html", title: "Operation Zeljezni Dagh" },
-  "Siege_of_Zlatiborac":  { file: "Siege_of_Zlatiborac (1).html",  title: "Siege of Zlatiborac" }
+  "Siege_of_Zlatiborac":     { file: "Siege_of_Zlatiborac (1).html",     title: "Siege of Zlatiborac" }
 };
 
 const HOME = "Prevo_War";
@@ -221,9 +355,85 @@ function resolveKeyFromHref(href) {
     .replace(/\s*\(\d+\)$/, "")
     .trim();
   if (ARTICLES[name]) return name;
-  // Case-insensitive fallback
   const found = Object.keys(ARTICLES).find(k => k.toLowerCase() === name.toLowerCase());
   return found || null;
+}
+
+/* Automatically arranges belligerents into a 2-column Wikipedia war grid */
+function enhanceInfobox(bodyEl) {
+  // Style Vrhovi_incident-style .bellig-list
+  bodyEl.querySelectorAll(".bellig-list").forEach(container => {
+    if (container.querySelector(".belligerents-grid")) return;
+    const children = Array.from(container.children);
+    const grid = document.createElement("div");
+    grid.className = "belligerents-grid";
+    let faction = null;
+
+    children.forEach(el => {
+      if (el.classList.contains("bellig-cat") || /coalition|government|front/i.test(el.textContent)) {
+        faction = document.createElement("div");
+        faction.className = "belligerent-faction";
+        faction.appendChild(el);
+        grid.appendChild(faction);
+      } else if (faction) {
+        faction.appendChild(el);
+      } else {
+        grid.appendChild(el);
+      }
+    });
+    if (grid.children.length) {
+      container.innerHTML = "";
+      container.appendChild(grid);
+    }
+  });
+
+  // Style Prevo_War-style belligerents row (stacked divs/p + ul inside a td)
+  bodyEl.querySelectorAll("table.infobox tr").forEach(tr => {
+    const header = tr.querySelector("th, td");
+    if (!header || !/belligerents/i.test(header.textContent.trim())) return;
+
+    let cell = tr.querySelector("td");
+    if (!cell || cell === header) {
+      const nextRow = tr.nextElementSibling;
+      if (!nextRow) return;
+      cell = nextRow.querySelector("td");
+    }
+    if (!cell || cell.querySelector(".belligerents-grid") || cell.querySelector("table")) return;
+
+    const children = Array.from(cell.children);
+    if (children.length < 2) return;
+
+    const grid = document.createElement("div");
+    grid.className = "belligerents-grid";
+    let faction = null;
+
+    children.forEach(el => {
+      const isList = el.tagName === "UL" || el.tagName === "OL";
+      const isTitle = !isList && (
+        el.tagName === "P" ||
+        el.tagName === "B" ||
+        el.tagName === "STRONG" ||
+        el.tagName === "DIV" ||
+        /coalition|government|supported by/i.test(el.textContent)
+      );
+
+      if (isTitle) {
+        faction = document.createElement("div");
+        faction.className = "belligerent-faction";
+        faction.appendChild(el);
+        grid.appendChild(faction);
+      } else if (faction) {
+        faction.appendChild(el);
+      } else {
+        grid.appendChild(el);
+      }
+    });
+
+    if (grid.querySelectorAll(".belligerent-faction").length >= 2) {
+      cell.innerHTML = "";
+      cell.appendChild(grid);
+    }
+  });
 }
 
 async function loadArticle(key) {
@@ -246,6 +456,7 @@ async function loadArticle(key) {
     if (!main) throw new Error("No #mw-content-text found in " + ARTICLES[key].file);
 
     bodyEl.innerHTML = main.innerHTML;
+    enhanceInfobox(bodyEl);
 
     // Also pull category links if present in original file
     const cats = doc.getElementById("catlinks");
@@ -269,7 +480,7 @@ async function loadArticle(key) {
     });
 
     // Intercept in-page TOC anchors so they don't break the #/ router
-    bodyEl.querySelectorAll('a[href^="#"]').forEach(a => {
+    bodyEl.querySelectorAll('a[href^="#"]:not([href^="#/"])').forEach(a => {
       a.addEventListener("click", e => {
         const id = a.getAttribute("href").slice(1);
         const target = document.getElementById(id) ||
@@ -289,7 +500,7 @@ async function loadArticle(key) {
 
 function route() {
   const hash = location.hash;
-  if (hash && !hash.startsWith("#/")) return; // in-page anchor, ignore
+  if (hash && !hash.startsWith("#/")) return;
   const key = decodeURIComponent(hash.replace(/^#\/?/, "")) || HOME;
   loadArticle(key);
 }
