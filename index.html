@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prevo Wiki</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 16px; }
+  body { font-family: sans-serif; background: #f8f9fa; color: #202122; line-height: 1.6; }
+  a { color: #3366cc; text-decoration: none; cursor: pointer; }
+  a:visited { color: #795cb2; }
+  a:hover { text-decoration: underline; }
+  a.new { color: #d33; }
+
+  #mw-page-base { height: 3.5em; background: #fff; }
+  #mw-navigation { position: relative; }
+  #mw-head { position: absolute; top: 0; right: 0; width: 100%; z-index: 10; }
+  #mw-panel { position: absolute; top: 0; left: 0; width: 11em; padding-top: 6em; }
+
+  #p-logo { width: 11em; height: 160px; margin-bottom: 1em; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #p-logo .logo-word { font-family: 'Linux Libertine','Hoefler Text',Georgia,'Times New Roman',serif; font-size: 28px; font-weight: bold; color: #000; letter-spacing: -0.5px; }
+  #p-logo .logo-word span { color: #3366cc; }
+  #p-logo .logo-slogan { font-family: 'Linux Libertine','Hoefler Text',Georgia,serif; font-size: 10.5px; color: #54595d; margin-top: 2px; }
+  .portal { margin: 0 0 1.5em 1.1em; padding: 0; }
+  .portal h3 { font-size: 0.75em; font-weight: normal; color: #54595d; border-bottom: 1px solid #c8ccd1; width: 8.6em; padding-bottom: 0.2em; margin-bottom: 0.3em; }
+  .portal ul { list-style: none; }
+  .portal li { font-size: 0.8125em; margin: 0.25em 0; }
+
+  #content {
+    margin-left: 11.8em; margin-top: -3.5em;
+    padding: 1em 1.6em 2em 1.9em;
+    background: #fff; color: #202122;
+    border: 1px solid #a7d7f9; border-right: none;
+    min-height: 900px; position: relative;
+  }
+  #siteNotice { font-size: 0.85em; color: #54595d; text-align: center; margin-bottom: 0.4em; }
+
+  #p-search { position: absolute; top: 0.6em; right: 1.5em; z-index: 20; }
+  #searchBox {
+    border: 1px solid #a2a9b1; border-radius: 2px; padding: 0.3em 0.6em;
+    width: 17em; font-size: 0.85em; color: #202122; background: #fff;
+  }
+
+  h1.firstHeading {
+    font-family: 'Linux Libertine','Hoefler Text',Georgia,'Times New Roman',serif;
+    font-size: 1.85em; font-weight: normal;
+    border-bottom: 1px solid #a2a9b1;
+    padding-bottom: 0.15em; margin-bottom: 0.2em; margin-top: 1.4em;
+  }
+  #siteSub { font-size: 0.85em; color: #54595d; margin-bottom: 0.6em; }
+  #mw-content-text { font-size: 0.875em; }
+  .hatnote { font-style: italic; padding-left: 1.6em; margin-bottom: 0.5em; color: #202122; }
+
+  #mw-content-text p { margin: 0.5em 0; }
+  #mw-content-text h2, #mw-content-text h3 { font-family: 'Linux Libertine','Hoefler Text',Georgia,'Times New Roman',serif; font-weight: normal; }
+  #mw-content-text h2 { font-size: 1.5em; margin: 1.2em 0 0.35em 0; border-bottom: 1px solid #a2a9b1; padding-bottom: 0.1em; }
+  #mw-content-text h3 { font-size: 1.25em; margin: 1em 0 0.3em 0; font-weight: bold; }
+  #mw-content-text ul { margin: 0.4em 0 0.6em 1.8em; }
+  #mw-content-text li { margin-bottom: 0.2em; }
+  sup.reference { font-size: 0.8em; }
+
+  #toc { display: inline-block; border: 1px solid #c8ccd1; background: #f8f9fa; padding: 0.7em 1.4em 0.7em 1em; font-size: 0.95em; margin: 1em 0; }
+  #toc .toctitle { text-align: center; font-weight: bold; }
+  #toc ul { list-style: none; margin: 0.4em 0 0 0; }
+  #toc ul ul { margin-left: 1.4em; }
+  #toc li { margin: 0.15em 0; }
+
+  table.infobox {
+    float: right; clear: right; width: 315px;
+    border: 1px solid #c8ccd1; background: #f8f9fa;
+    font-size: 0.86em; line-height: 1.5;
+    margin: 0 0 1em 1.4em; padding: 3px; border-spacing: 3px;
+  }
+  table.infobox th, table.infobox td { vertical-align: top; padding: 2px 4px; }
+  .infobox > caption, tr.infobox-header th { text-align: center; font-size: 1.25em; font-weight: bold; background: #dfedff; padding: 4px 6px; }
+  tr.infobox-subheader th { text-align: center; background: #eaf3ff; font-size: 1em; font-weight: bold; padding: 3px 6px; }
+  tr.infobox-section th { text-align: center; background: #eaf3ff; font-weight: bold; padding: 3px 6px; }
+  tr.infobox-row th { text-align: left; white-space: nowrap; width: 40%; padding-left: 0.6em; font-weight: bold; vertical-align: top; }
+  tr.infobox-row td { text-align: left; }
+  .infobox-image { text-align: center; }
+  .infobox-image img { border: 1px solid #c8ccd1; max-width: 100%; height: auto; }
+  .infobox-caption { text-align: center; font-size: 0.92em; color: #54595d; padding: 2px 6px 4px; }
+
+  figure.thumb { margin: 0.5em 0 1em 1.4em; float: right; clear: right; width: 260px; border: 1px solid #c8ccd1; background: #f8f9fa; padding: 4px; }
+  figure.thumb img { width: 100%; border: none; }
+  figure.thumb figcaption { font-size: 0.85em; color: #54595d; line-height: 1.4; }
+  figure.thumb.left { float: left; margin: 0.5em 1.4em 1em 0; }
+
+  .reflist { font-size: 0.9em; column-width: 30em; }
+  .reflist ol { margin-left: 1.6em; }
+  .reflist li { margin-bottom: 0.3em; }
+  cite { font-style: italic; }
+
+  #catlinks { border: 1px solid #a2a9b1; background: #f8f9fa; padding: 0.4em 0.6em; margin-top: 1.5em; font-size: 0.85em; }
+  #footer { margin-left: 11.8em; padding: 1.5em 2em; font-size: 0.78em; color: #54595d; }
+</style>
+</head>
+<body>
+
+<div id="mw-page-base"></div>
+<div id="mw-navigation">
+  <div id="mw-head">
+    <div id="p-search">
+      <input id="searchBox" type="text" placeholder="Search Wikipedia">
+    </div>
+  </div>
+</div>
+
+<div id="mw-panel">
+  <div id="p-logo">
+    <div class="logo-word">W<span>IKI</span>PEDIA</div>
+    <div class="logo-slogan">The Free Encyclopedia</div>
+  </div>
+  <div class="portal">
+    <h3>Articles</h3>
+    <ul id="articleList"></ul>
+  </div>
+</div>
+
+<div id="content">
+  <div id="siteNotice">This article is part of a collaborative fictional worldbuilding project; it is written in the style of a Wikipedia article and does not describe real events.</div>
+  <h1 class="firstHeading" id="articleTitle">Loading…</h1>
+  <div id="siteSub">From Wikipedia, the free encyclopedia</div>
+  <div id="mw-content-text"></div>
+</div>
+
+<script>
+/* Maps the clean wiki key to the actual uploaded filename + display title */
+const ARTICLES = {
+  "Prevo_War":            { file: "Prevo_War (2).html",            title: "Prevo War" },
+  "Vrhovi_incident":      { file: "Vrhovi_incident (1).html",      title: "Vrhovi incident" },
+  "Battle_of_Beli_Kamen": { file: "Battle_of_Beli_Kamen (1).html", title: "Battle of Beli Kamen" },
+  "Operation_Zeljezni_Dagh": { file: "Operation_Zeljezni_Dagh (1).html", title: "Operation Zeljezni Dagh" },
+  "Siege_of_Zlatiborac":  { file: "Siege_of_Zlatiborac (1).html",  title: "Siege of Zlatiborac" }
+};
+
+const HOME = "Prevo_War";
+
+/* Build sidebar */
+const list = document.getElementById("articleList");
+for (const [key, info] of Object.entries(ARTICLES)) {
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.href = "#/" + key;
+  a.textContent = info.title;
+  li.appendChild(a);
+  list.appendChild(li);
+}
+
+/* Normalize any .html link / missing link into a registry key */
+function resolveKeyFromHref(href) {
+  if (!href) return null;
+  let name = decodeURIComponent(href)
+    .replace(/^\.?\//, "")
+    .replace(/\.html$/i, "")
+    .replace(/\s*\(\d+\)$/, "")
+    .trim();
+  if (ARTICLES[name]) return name;
+  // Case-insensitive fallback
+  const found = Object.keys(ARTICLES).find(k => k.toLowerCase() === name.toLowerCase());
+  return found || null;
+}
+
+async function loadArticle(key) {
+  if (!ARTICLES[key]) key = HOME;
+  const titleEl = document.getElementById("articleTitle");
+  const bodyEl  = document.getElementById("mw-content-text");
+
+  titleEl.textContent = ARTICLES[key].title;
+  document.title = ARTICLES[key].title + " - Prevo Wiki";
+  bodyEl.innerHTML = "<p style='padding:1em'>Loading…</p>";
+
+  try {
+    const url = encodeURIComponent(ARTICLES[key].file);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const html = await res.text();
+
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const main = doc.getElementById("mw-content-text");
+    if (!main) throw new Error("No #mw-content-text found in " + ARTICLES[key].file);
+
+    bodyEl.innerHTML = main.innerHTML;
+
+    // Also pull category links if present in original file
+    const cats = doc.getElementById("catlinks");
+    if (cats && !bodyEl.querySelector("#catlinks")) {
+      bodyEl.appendChild(cats.cloneNode(true));
+    }
+
+    // Rewrite internal .html links
+    bodyEl.querySelectorAll("a[href]").forEach(a => {
+      const href = a.getAttribute("href");
+      if (/\.html($|#)/i.test(href)) {
+        const base = href.split("#")[0];
+        const resolved = resolveKeyFromHref(base);
+        if (resolved) {
+          a.setAttribute("href", "#/" + resolved);
+        } else {
+          a.classList.add("new");
+          a.removeAttribute("href");
+        }
+      }
+    });
+
+    // Intercept in-page TOC anchors so they don't break the #/ router
+    bodyEl.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener("click", e => {
+        const id = a.getAttribute("href").slice(1);
+        const target = document.getElementById(id) ||
+                       bodyEl.querySelector(`[id="${CSS.escape(id)}"]`);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    });
+
+    window.scrollTo(0, 0);
+  } catch (err) {
+    bodyEl.innerHTML = `<p style="color:#d33;padding:1em">Could not load "${ARTICLES[key].title}": ${err.message}</p>`;
+  }
+}
+
+function route() {
+  const hash = location.hash;
+  if (hash && !hash.startsWith("#/")) return; // in-page anchor, ignore
+  const key = decodeURIComponent(hash.replace(/^#\/?/, "")) || HOME;
+  loadArticle(key);
+}
+
+window.addEventListener("hashchange", route);
+route();
+
+document.getElementById("searchBox").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  const q = e.target.value.trim().toLowerCase();
+  const hit = Object.keys(ARTICLES).find(k =>
+    k.toLowerCase().includes(q) || ARTICLES[k].title.toLowerCase().includes(q)
+  );
+  if (hit) location.hash = "#/" + hit;
+});
+</script>
+</body>
+</html>
