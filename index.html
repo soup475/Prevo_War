@@ -60,7 +60,6 @@
   #mw-content-text li { margin-bottom: 0.2em; }
   sup.reference { font-size: 0.8em; }
 
-  /* ---- Table of Contents ---- */
   #toc { display: inline-block; border: 1px solid #c8ccd1; background: #f8f9fa; padding: 0.7em 1.4em 0.7em 1em; font-size: 0.95em; margin: 1em 0; }
   #toc .toctitle { text-align: center; font-weight: bold; }
   #toc ul { list-style: none; margin: 0.4em 0 0 0; }
@@ -68,7 +67,6 @@
   #toc li { margin: 0.15em 0; }
   #toc .tocnumber { color: #202122; margin-right: 0.5em; }
 
-  /* ---- Base Infobox & Wikipedia War Infobox ---- */
   table.infobox,
   .infobox {
     float: right !important;
@@ -160,7 +158,6 @@
     border-top: 1px solid #c8ccd1;
   }
 
-  /* Main infobox map / coat of arms image */
   table.infobox .infobox-image img,
   table.infobox tr.infobox-image img,
   table.infobox td > img:only-child,
@@ -175,13 +172,11 @@
     border: 1px solid #c8ccd1 !important;
   }
 
-  /* Base image safety */
   #mw-content-text img {
     max-width: 100%;
     height: auto;
   }
 
-  /* Small inline flags ONLY (not main map) */
   .flagicon img,
   img.flag,
   #mw-content-text li > img,
@@ -198,7 +193,6 @@
     border: 1px solid #c8ccd1 !important;
   }
 
-  /* Nested tables inside infobox (Commanders / Strength / Casualties) */
   table.infobox table {
     width: 100% !important;
     max-width: 100% !important;
@@ -216,7 +210,6 @@
     background: transparent !important;
   }
 
-  /* Two-column side-by-side Belligerents layout */
   .belligerents-grid {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
@@ -234,7 +227,6 @@
     padding-right: 0;
   }
 
-  /* When there are 3 factions (e.g. Prevo War): put 1st and 3rd side-by-side (opposing coalitions), 2nd below */
   .belligerents-grid:has(.belligerent-faction:nth-child(3)):not(:has(.belligerent-faction:nth-child(4))) .belligerent-faction:nth-child(1) {
     grid-column: 1;
     grid-row: 1;
@@ -261,13 +253,11 @@
   .bellig-cat { font-weight: bold !important; margin: 2px 0 !important; }
   .flag-note { font-size: 0.9em; color: #54595d; }
 
-  /* Thumbnails and figures */
   figure.thumb { margin: 0.5em 0 1em 1.4em; float: right; clear: right; width: 260px; border: 1px solid #c8ccd1; background: #f8f9fa; padding: 4px; }
   figure.thumb img, div.thumb img, .thumbinner img { width: auto !important; max-width: 100% !important; height: auto !important; border: none; }
   figure.thumb figcaption { font-size: 0.85em; color: #54595d; line-height: 1.4; }
   figure.thumb.left { float: left; margin: 0.5em 1.4em 1em 0; }
 
-  /* Galleries */
   #mw-content-text ul.gallery {
     list-style: none;
     display: flex;
@@ -290,7 +280,6 @@
     object-fit: contain;
   }
 
-  /* References */
   .reflist { font-size: 0.9em; column-width: 30em; }
   .reflist ol { margin-left: 1.6em; }
   .reflist li { margin-bottom: 0.3em; }
@@ -316,10 +305,7 @@
     <div class="logo-word">W<span>IKI</span>PEDIA</div>
     <div class="logo-slogan">The Free Encyclopedia</div>
   </div>
-  <div class="portal">
-    <h3>Articles</h3>
-    <ul id="articleList"></ul>
-  </div>
+  <div id="portals"></div>
 </div>
 
 <div id="content">
@@ -330,44 +316,85 @@
 </div>
 
 <script>
-/* Maps the clean wiki key to the actual uploaded filename + display title */
+/* All uploaded articles mapped to clean wiki keys */
 const ARTICLES = {
-  "Prevo_War":               { file: "Prevo_War (2).html",               title: "Prevo War" },
-  "Vrhovi_incident":         { file: "Vrhovi_incident (1).html",         title: "Vrhovi incident" },
-  "Battle_of_Beli_Kamen":    { file: "Battle_of_Beli_Kamen (1).html",    title: "Battle of Beli Kamen" },
-  "Operation_Zeljezni_Dagh": { file: "Operation_Zeljezni_Dagh (1).html", title: "Operation Zeljezni Dagh" },
-  "Siege_of_Zlatiborac":     { file: "Siege_of_Zlatiborac (1).html",     title: "Siege of Zlatiborac" }
+  /* Prevo War */
+  "Prevo_War":               { file: "Prevo_War (4).html",               title: "Prevo War",               group: "Prevo War" },
+  "Vrhovi_incident":         { file: "Vrhovi_incident (3).html",         title: "Vrhovi incident",         group: "Prevo War" },
+  "Battle_of_Beli_Kamen":    { file: "Battle_of_Beli_Kamen (3).html",    title: "Battle of Beli Kamen",    group: "Prevo War" },
+  "Operation_Zeljezni_Dagh": { file: "Operation_Zeljezni_Dagh (3).html", title: "Operation Zeljezni Dagh", group: "Prevo War" },
+  "Siege_of_Zlatiborac":     { file: "Siege_of_Zlatiborac (3).html",     title: "Siege of Zlatiborac",     group: "Prevo War" },
+
+  /* Azman */
+  "Azman":                    { file: "Azman (1).html",                    title: "Azman",                    group: "Azman" },
+  "2021_Azman_protests":      { file: "2021_Azman_protests.html",          title: "2021 Azman protests",      group: "Azman" },
+  "Azman_Civil_War":          { file: "Azman_Civil_War (2).html",          title: "Azman Civil War",          group: "Azman" },
+  "Battle_of_Oued_Nour":      { file: "Battle_of_Oued_Nour (2).html",      title: "Battle of Oued Nour",      group: "Azman" },
+  "Caspira":                  { file: "Caspira (3).html",                  title: "Caspira",                  group: "Azman" },
+  "First_Battle_of_Oued_Nour":{ file: "First_Battle_of_Oued_Nour (2).html",title: "First Battle of Oued Nour",group: "Azman" },
+  "Free_Azman_Army":          { file: "Free_Azman_Army (2).html",          title: "Free Azman Army",          group: "Azman" },
+  "Mirsamir_Guseynzade":      { file: "Mirsamir_Guseynzade (2).html",      title: "Mirsamir Guseynzade",      group: "Azman" },
+  "Operation_Sea_Gate":       { file: "Operation_Sea_Gate.html",           title: "Operation Sea Gate",       group: "Azman" }
 };
 
 const HOME = "Prevo_War";
 
-/* Build sidebar */
-const list = document.getElementById("articleList");
+/* Build grouped sidebar */
+const portalsEl = document.getElementById("portals");
+const groups = {};
 for (const [key, info] of Object.entries(ARTICLES)) {
-  const li = document.createElement("li");
-  const a = document.createElement("a");
-  a.href = "#/" + key;
-  a.textContent = info.title;
-  li.appendChild(a);
-  list.appendChild(li);
+  const g = info.group || "Articles";
+  if (!groups[g]) groups[g] = [];
+  groups[g].push([key, info]);
+}
+for (const [groupName, items] of Object.entries(groups)) {
+  const portal = document.createElement("div");
+  portal.className = "portal";
+  const h3 = document.createElement("h3");
+  h3.textContent = groupName;
+  const ul = document.createElement("ul");
+  for (const [key, info] of items) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = "#/" + key;
+    a.textContent = info.title;
+    li.appendChild(a);
+    ul.appendChild(li);
+  }
+  portal.appendChild(h3);
+  portal.appendChild(ul);
+  portalsEl.appendChild(portal);
 }
 
-/* Normalize any .html link / missing link into a registry key */
+/* Flexible normalization so links work with (1)/(2)/(3)/(4), spaces, underscores, any case */
+function normalizeName(str) {
+  return decodeURIComponent(str)
+    .replace(/^\.?\//, "")
+    .replace(/\.html?$/i, "")
+    .replace(/\s*\(\d+\)\s*$/, "")
+    .replace(/[ _]+/g, "_")
+    .trim()
+    .toLowerCase();
+}
+
+const NAME_LOOKUP = {};
+for (const key of Object.keys(ARTICLES)) {
+  NAME_LOOKUP[normalizeName(key)] = key;
+  NAME_LOOKUP[normalizeName(ARTICLES[key].title)] = key;
+}
+for (const [key, info] of Object.entries(ARTICLES)) {
+  NAME_LOOKUP[normalizeName(info.file)] = key;
+}
+
 function resolveKeyFromHref(href) {
   if (!href) return null;
-  let name = decodeURIComponent(href)
-    .replace(/^\.?\//, "")
-    .replace(/\.html$/i, "")
-    .replace(/\s*\(\d+\)$/, "")
-    .trim();
-  if (ARTICLES[name]) return name;
-  const found = Object.keys(ARTICLES).find(k => k.toLowerCase() === name.toLowerCase());
-  return found || null;
+  const base = href.split("#")[0];
+  const norm = normalizeName(base);
+  return NAME_LOOKUP[norm] || null;
 }
 
-/* Automatically arranges belligerents into a 2-column Wikipedia war grid */
+/* War infobox formatting */
 function enhanceInfobox(bodyEl) {
-  // Style .bellig-list (Vrhovi_incident & Prevo_War style)
   bodyEl.querySelectorAll(".bellig-list").forEach(container => {
     if (container.querySelector(".belligerents-grid")) return;
     const children = Array.from(container.children);
@@ -377,7 +404,6 @@ function enhanceInfobox(bodyEl) {
 
     children.forEach(el => {
       const isList = el.tagName === "UL" || el.tagName === "OL";
-      // IMPORTANT: do NOT match "front" here because faction lists contain "Veldan Front" / "Liberation Front"
       const isTitle = !isList && (
         el.classList.contains("bellig-cat") ||
         (el.tagName === "P" && /coalition|government/i.test(el.textContent))
@@ -400,7 +426,6 @@ function enhanceInfobox(bodyEl) {
     }
   });
 
-  // Fallback for Prevo_War-style belligerents row if not inside .bellig-list
   bodyEl.querySelectorAll("table.infobox tr").forEach(tr => {
     const header = tr.querySelector("th, td");
     if (!header || !/belligerents/i.test(header.textContent.trim())) return;
@@ -449,7 +474,7 @@ function enhanceInfobox(bodyEl) {
   });
 }
 
-async function loadArticle(key) {
+async function loadArticle(key, anchor) {
   if (!ARTICLES[key]) key = HOME;
   const titleEl = document.getElementById("articleTitle");
   const bodyEl  = document.getElementById("mw-content-text");
@@ -459,8 +484,7 @@ async function loadArticle(key) {
   bodyEl.innerHTML = "<p style='padding:1em'>Loading…</p>";
 
   try {
-    const url = encodeURIComponent(ARTICLES[key].file);
-    const res = await fetch(url);
+    const res = await fetch(encodeURIComponent(ARTICLES[key].file));
     if (!res.ok) throw new Error("HTTP " + res.status);
     const html = await res.text();
 
@@ -471,20 +495,19 @@ async function loadArticle(key) {
     bodyEl.innerHTML = main.innerHTML;
     enhanceInfobox(bodyEl);
 
-    // Also pull category links if present in original file
     const cats = doc.getElementById("catlinks");
     if (cats && !bodyEl.querySelector("#catlinks")) {
       bodyEl.appendChild(cats.cloneNode(true));
     }
 
-    // Rewrite internal .html links
+    // Rewrite internal .html links (handles new filenames, old numbers, spaces/underscores)
     bodyEl.querySelectorAll("a[href]").forEach(a => {
       const href = a.getAttribute("href");
-      if (/\.html($|#)/i.test(href)) {
-        const base = href.split("#")[0];
+      if (/\.html?($|#)/i.test(href) && !/^https?:\/\//i.test(href)) {
+        const [base, hashPart] = href.split("#");
         const resolved = resolveKeyFromHref(base);
         if (resolved) {
-          a.setAttribute("href", "#/" + resolved);
+          a.setAttribute("href", "#/" + resolved + (hashPart ? "#" + hashPart : ""));
         } else {
           a.classList.add("new");
           a.removeAttribute("href");
@@ -492,7 +515,16 @@ async function loadArticle(key) {
       }
     });
 
-    // Intercept in-page TOC anchors so they don't break the #/ router
+    // Also link plain <a> tags without href if their text exactly matches an article title/name
+    bodyEl.querySelectorAll("a:not([href])").forEach(a => {
+      const resolved = resolveKeyFromHref(a.textContent.trim());
+      if (resolved) {
+        a.setAttribute("href", "#/" + resolved);
+        a.classList.remove("new");
+      }
+    });
+
+    // Intercept in-page TOC anchors
     bodyEl.querySelectorAll('a[href^="#"]:not([href^="#/"])').forEach(a => {
       a.addEventListener("click", e => {
         const id = a.getAttribute("href").slice(1);
@@ -505,7 +537,17 @@ async function loadArticle(key) {
       });
     });
 
-    window.scrollTo(0, 0);
+    if (anchor) {
+      const target = document.getElementById(anchor) ||
+                     bodyEl.querySelector(`[id="${CSS.escape(anchor)}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+      } else {
+        window.scrollTo(0, 0);
+      }
+    } else {
+      window.scrollTo(0, 0);
+    }
   } catch (err) {
     bodyEl.innerHTML = `<p style="color:#d33;padding:1em">Could not load "${ARTICLES[key].title}": ${err.message}</p>`;
   }
@@ -514,8 +556,10 @@ async function loadArticle(key) {
 function route() {
   const hash = location.hash;
   if (hash && !hash.startsWith("#/")) return;
-  const key = decodeURIComponent(hash.replace(/^#\/?/, "")) || HOME;
-  loadArticle(key);
+  const raw = hash.replace(/^#\/?/, "");
+  const [keyPart, anchorPart] = raw.split("#");
+  const key = decodeURIComponent(keyPart) || HOME;
+  loadArticle(key, anchorPart);
 }
 
 window.addEventListener("hashchange", route);
