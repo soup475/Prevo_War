@@ -316,14 +316,24 @@
 </div>
 
 <script>
-/* All uploaded articles mapped to clean wiki keys */
+/* All current uploaded articles mapped to clean wiki keys */
 const ARTICLES = {
-  /* Prevo War */
-  "Prevo_War":               { file: "Prevo_War (4).html",               title: "Prevo War",               group: "Prevo War" },
-  "Vrhovi_incident":         { file: "Vrhovi_incident (3).html",         title: "Vrhovi incident",         group: "Prevo War" },
-  "Battle_of_Beli_Kamen":    { file: "Battle_of_Beli_Kamen (3).html",    title: "Battle of Beli Kamen",    group: "Prevo War" },
-  "Operation_Zeljezni_Dagh": { file: "Operation_Zeljezni_Dagh (3).html", title: "Operation Zeljezni Dagh", group: "Prevo War" },
-  "Siege_of_Zlatiborac":     { file: "Siege_of_Zlatiborac (3).html",     title: "Siege of Zlatiborac",     group: "Prevo War" },
+  /* Prevo War — core & conflicts (newest 8-min uploads) */
+  "Prevo_War":               { file: "Prevo_War (3).html",               title: "Prevo War",                   group: "Prevo War" },
+  "Vrhovi_incident":         { file: "Vrhovi_incident (2).html",         title: "Vrhovi incident",             group: "Prevo War" },
+  "Battle_of_Beli_Kamen":    { file: "Battle_of_Beli_Kamen (2).html",    title: "Battle of Beli Kamen",        group: "Prevo War" },
+  "Operation_Zeljezni_Dagh": { file: "Operation_Zeljezni_Dagh (2).html", title: "Operation Zeljezni Dagh",     group: "Prevo War" },
+  "Siege_of_Zlatiborac":     { file: "Siege_of_Zlatiborac (2).html",     title: "Siege of Zlatiborac",         group: "Prevo War" },
+  "Battle_of_Niksic_Dagh":   { file: "Battle_of_Niksic_Dagh.html",       title: "Battle of Niksic Dagh",       group: "Prevo War" },
+  "Kamen-Gora_incident":     { file: "Kamen-Gora_incident.html",         title: "Kamen-Gora incident",         group: "Prevo War" },
+  "Operation_Shield_of_the_East": { file: "Operation_Shield_of_the_East.html", title: "Operation Shield of the East", group: "Prevo War" },
+
+  /* Prevo War — states, factions & people */
+  "Veldan_Peoples_Republic":    { file: "Veldan_Peoples_Republic.html",    title: "Veldan People's Republic",    group: "Prevo War" },
+  "Nordan_Socialist_Federation":{ file: "Nordan_Socialist_Federation.html",title: "Nordan Socialist Federation", group: "Prevo War" },
+  "Republic_of_Juzni_Prevoj":   { file: "Republic_of_Juzni_Prevoj.html",   title: "Republic of Južni Prevoj",    group: "Prevo War" },
+  "Prevoj_Veldan_Front":        { file: "Prevoj_Veldan_Front.html",        title: "Prevoj Veldan Front",         group: "Prevo War" },
+  "Peoples_Liberation_Front":   { file: "Peoples_Liberation_Front.html",   title: "People's Liberation Front",   group: "Prevo War" },
 
   /* Azman */
   "Azman":                    { file: "Azman (1).html",                    title: "Azman",                    group: "Azman" },
@@ -366,13 +376,13 @@ for (const [groupName, items] of Object.entries(groups)) {
   portalsEl.appendChild(portal);
 }
 
-/* Flexible normalization so links work with (1)/(2)/(3)/(4), spaces, underscores, any case */
+/* Flexible normalization: ignores (1)/(2)/(3)/(4), .html, hyphens/underscores/spaces, case */
 function normalizeName(str) {
   return decodeURIComponent(str)
     .replace(/^\.?\//, "")
     .replace(/\.html?$/i, "")
     .replace(/\s*\(\d+\)\s*$/, "")
-    .replace(/[ _]+/g, "_")
+    .replace(/[-_ ]+/g, "_")
     .trim()
     .toLowerCase();
 }
@@ -500,7 +510,7 @@ async function loadArticle(key, anchor) {
       bodyEl.appendChild(cats.cloneNode(true));
     }
 
-    // Rewrite internal .html links (handles new filenames, old numbers, spaces/underscores)
+    // Rewrite internal .html links (handles any version number, spaces, underscores, hyphens)
     bodyEl.querySelectorAll("a[href]").forEach(a => {
       const href = a.getAttribute("href");
       if (/\.html?($|#)/i.test(href) && !/^https?:\/\//i.test(href)) {
@@ -515,7 +525,7 @@ async function loadArticle(key, anchor) {
       }
     });
 
-    // Also link plain <a> tags without href if their text exactly matches an article title/name
+    // Link plain <a> tags without href if their text matches an article title/name
     bodyEl.querySelectorAll("a:not([href])").forEach(a => {
       const resolved = resolveKeyFromHref(a.textContent.trim());
       if (resolved) {
