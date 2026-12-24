@@ -318,7 +318,7 @@
 <script>
 /* All current uploaded articles mapped to clean wiki keys */
 const ARTICLES = {
-  /* Prevo War — core & conflicts (newest 8-min uploads) */
+  /* Prevo War — core & conflicts */
   "Prevo_War":               { file: "Prevo_War (3).html",               title: "Prevo War",                   group: "Prevo War" },
   "Vrhovi_incident":         { file: "Vrhovi_incident (2).html",         title: "Vrhovi incident",             group: "Prevo War" },
   "Battle_of_Beli_Kamen":    { file: "Battle_of_Beli_Kamen (2).html",    title: "Battle of Beli Kamen",        group: "Prevo War" },
@@ -376,12 +376,13 @@ for (const [groupName, items] of Object.entries(groups)) {
   portalsEl.appendChild(portal);
 }
 
-/* Flexible normalization: ignores (1)/(2)/(3)/(4), .html, hyphens/underscores/spaces, case */
+/* Flexible normalization: ignores (1)/(2)/(3)/(4), .html, hyphens/underscores/spaces, case, apostrophes */
 function normalizeName(str) {
   return decodeURIComponent(str)
     .replace(/^\.?\//, "")
     .replace(/\.html?$/i, "")
     .replace(/\s*\(\d+\)\s*$/, "")
+    .replace(/['’]/g, "")
     .replace(/[-_ ]+/g, "_")
     .trim()
     .toLowerCase();
@@ -510,31 +511,48 @@ async function loadArticle(key, anchor) {
       bodyEl.appendChild(cats.cloneNode(true));
     }
 
-    // Rewrite internal .html links (handles any version number, spaces, underscores, hyphens)
-    bodyEl.querySelectorAll("a[href]").forEach(a => {
-      const href = a.getAttribute("href");
-      if (/\.html?($|#)/i.test(href) && !/^https?:\/\//i.test(href)) {
-        const [base, hashPart] = href.split("#");
-        const resolved = resolveKeyFromHref(base);
-        if (resolved) {
-          a.setAttribute("href", "#/" + resolved + (hashPart ? "#" + hashPart : ""));
-        } else {
-          a.classList.add("new");
-          a.removeAttribute("href");
-        }
-      }
-    });
+    // Rewrite ALL internal article links:
+    // handles href="Foo.html", href="Foo", href="#", or <a>Foo</a> with no href
+    bodyEl.querySelectorAll("a").forEach(a => {
+      const rawHref = (a.getAttribute("href") || "").trim();
+      const text = (a.textContent || "").trim();
 
-    // Link plain <a> tags without href if their text matches an article title/name
-    bodyEl.querySelectorAll("a:not([href])").forEach(a => {
-      const resolved = resolveKeyFromHref(a.textContent.trim());
+      // Leave external links alone
+      if (/^(https?:|mailto:|tel:|\/\/)/i.test(rawHref)) return;
+
+      // Already a routed wiki link
+      if (rawHref.startsWith("#/")) return;
+
+      // Inside the TOC / section-number links: keep native scroll anchors
+      if (a.closest("#toc") || a.closest(".toc")) return;
+
+      let resolved = null;
+
+      if (rawHref && rawHref !== "#") {
+        if (rawHref.startsWith("#")) {
+          // Could be a section anchor like #Background OR broken article link #Kamen-Gora_incident
+          resolved = resolveKeyFromHref(text) || resolveKeyFromHref(rawHref.slice(1));
+          if (!resolved) return; // real in-page anchor -> leave for smooth scroll
+        } else {
+          resolved = resolveKeyFromHref(rawHref) || resolveKeyFromHref(text);
+        }
+      } else {
+        // Empty href or href="#": match by visible text
+        resolved = resolveKeyFromHref(text);
+      }
+
       if (resolved) {
         a.setAttribute("href", "#/" + resolved);
         a.classList.remove("new");
+        a.style.cursor = "pointer";
+      } else if (/\.html?($|#)/i.test(rawHref) || rawHref === "#") {
+        // Truly missing article (e.g. "Norland Federation", "Gorski Vrh", "Beli Kamen")
+        a.classList.add("new");
+        a.removeAttribute("href");
       }
     });
 
-    // Intercept in-page TOC anchors
+    // Intercept in-page TOC/section anchors so they don't break the #/ router
     bodyEl.querySelectorAll('a[href^="#"]:not([href^="#/"])').forEach(a => {
       a.addEventListener("click", e => {
         const id = a.getAttribute("href").slice(1);
