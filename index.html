@@ -316,7 +316,10 @@
 </div>
 
 <script>
-/* Exact filenames currently in the repo */
+const REPO_OWNER  = "soup475";
+const REPO_NAME   = "Prevo_War";
+const REPO_BRANCH = "main";
+
 const ARTICLES = {
   /* Prevo War */
   "Prevo_War":               { file: "Prevo_War (3).html",               title: "Prevo War",                   group: "Prevo War" },
@@ -380,7 +383,7 @@ for (const [groupName, items] of Object.entries(groups)) {
 function normalizeName(str) {
   return String(str || "")
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "") // ž->z, š->s, ć/č->c, đ->d
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/đ/g, "d")
     .replace(/Đ/g, "d")
     .replace(/^\.?\//, "")
@@ -401,7 +404,7 @@ for (const [key, info] of Object.entries(ARTICLES)) {
   NAME_LOOKUP[normalizeName(info.file)] = key;
 }
 
-/* Manual aliases for spelling variations / typos in filenames */
+/* Manual aliases */
 NAME_LOOKUP["republic_of_juzni_prevoj"] = "Republic_of_Juzni_Provoj";
 NAME_LOOKUP["republic_of_juzni_provoj"] = "Republic_of_Juzni_Provoj";
 NAME_LOOKUP["norland_federation"] = "Nordan_Socialist_Federation";
@@ -413,6 +416,118 @@ function resolveKeyFromHref(href) {
   const base = href.split("#")[0];
   const norm = normalizeName(base);
   return NAME_LOOKUP[norm] || null;
+}
+
+/* Encode filename for URL including parentheses */
+function encodeFileUrl(name) {
+  return encodeURIComponent(name)
+    .replace(/\(/g, "%28")
+    .replace(/\)/g, "%29")
+    .replace(/%2528/g, "%28")
+    .replace(/%2529/g, "%29");
+}
+
+/* Fetch actual list of files from GitHub API (cached per session) */
+let repoFilesCache = null;
+async function getRepoFiles() {
+  if (repoFilesCache) return repoFilesCache;
+  try {
+    const cached = sessionStorage.getItem("prevo_repo_files");
+    if (cached) {
+      repoFilesCache = JSON.parse(cached);
+      return repoFilesCache;
+    }
+  } catch (e) {}
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/`);
+    if (res.ok) {
+      const data = await res.json();
+      repoFilesCache = data.filter(f => f.type === "file").map(f => ({
+        name: f.name,
+        download_url: f.download_url
+      }));
+      try {
+        sessionStorage.setItem("prevo_repo_files", JSON.stringify(repoFilesCache));
+      } catch (e) {}
+      return repoFilesCache;
+    }
+  } catch (e) {}
+  return null;
+}
+
+async function fetchTextFromCandidates(names, downloadUrls = []) {
+  /* 1. Try download_url from GitHub API first (raw.githubusercontent.com) */
+  for (const du of downloadUrls) {
+    if (!du) continue;
+    const safeDu = du.replace(/\(/g, "%28").replace(/\)/g, "%29");
+    try {
+      const r = await fetch(safeDu);
+      if (r.ok) return await r.text();
+    } catch (e) {}
+  }
+  /* 2. Try direct relative URL and raw GitHub URL for each candidate name */
+  for (const name of names) {
+    if (!name) continue;
+    const encoded = encodeFileUrl(name);
+    const urls = [
+      encoded,
+      `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}/${encoded}`
+    ];
+    for (const u of urls) {
+      try {
+        const r = await fetch(u);
+        if (r.ok) return await r.text();
+      } catch (e) {}
+    }
+  }
+  return null;
+}
+
+async function loadArticleHtml(key) {
+  const info = ARTICLES[key];
+  const targetNorms = new Set([
+    normalizeName(key),
+    normalizeName(info.file),
+    normalizeName(info.title)
+  ]);
+
+  const candidateNames = [];
+  const candidateDownloads = [];
+
+  const repoFiles = await getRepoFiles();
+  if (repoFiles && repoFiles.length) {
+    const matched = repoFiles.filter(f => {
+      const n = normalizeName(f.name);
+      return targetNorms.has(n);
+    });
+
+    /* Prefer exact file match from ARTICLES if present */
+    matched.sort((a, b) => {
+      const aExact = a.name === info.file ? 1 : 0;
+      const bExact = b.name === info.file ? 1 : 0;
+      return bExact - aExact;
+    });
+
+    for (const f of matched) {
+      candidateNames.push(f.name);
+      if (f.download_url) candidateDownloads.push(f.download_url);
+    }
+  }
+
+  /* Add manual + numbered probe names as fallback */
+  const base = info.file.replace(/\.html?$/i, "").replace(/\s*\(\d+\)\s*$/, "");
+  candidateNames.push(info.file, base + ".html");
+  for (let i = 1; i <= 15; i++) {
+    candidateNames.push(`${base} (${i}).html`);
+    candidateNames.push(`${base}(${i}).html`);
+  }
+
+  const html = await fetchTextFromCandidates(candidateNames, candidateDownloads);
+  if (html !== null) return html;
+
+  const foundList = repoFiles ? repoFiles.map(f => f.name).join(", ") : "(API unavailable)";
+  throw new Error(`File not found. Tried: ${candidateNames.slice(0, 4).join(", ")}... Repo has: ${foundList.slice(0, 300)}`);
 }
 
 /* War infobox formatting */
@@ -506,13 +621,10 @@ async function loadArticle(key, anchor) {
   bodyEl.innerHTML = "<p style='padding:1em'>Loading…</p>";
 
   try {
-    const res = await fetch(encodeURIComponent(ARTICLES[key].file));
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const html = await res.text();
-
+    const html = await loadArticleHtml(key);
     const doc = new DOMParser().parseFromString(html, "text/html");
     const main = doc.getElementById("mw-content-text");
-    if (!main) throw new Error("No #mw-content-text found in " + ARTICLES[key].file);
+    if (!main) throw new Error("No #mw-content-text found in loaded file");
 
     bodyEl.innerHTML = main.innerHTML;
     enhanceInfobox(bodyEl);
@@ -522,7 +634,7 @@ async function loadArticle(key, anchor) {
       bodyEl.appendChild(cats.cloneNode(true));
     }
 
-    // Rewrite all internal links and force them to work on click
+    // Rewrite all internal links and force click navigation
     bodyEl.querySelectorAll("a").forEach(a => {
       const rawHref = (a.getAttribute("href") || "").trim();
       const text = (a.textContent || "").trim();
@@ -536,7 +648,7 @@ async function loadArticle(key, anchor) {
       if (rawHref && rawHref !== "#") {
         if (rawHref.startsWith("#")) {
           resolved = resolveKeyFromHref(text) || resolveKeyFromHref(rawHref.slice(1));
-          if (!resolved) return; // real in-page section anchor
+          if (!resolved) return;
         } else {
           resolved = resolveKeyFromHref(rawHref) || resolveKeyFromHref(text);
         }
