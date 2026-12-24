@@ -11,7 +11,7 @@
   a { color: #3366cc; text-decoration: none; cursor: pointer; }
   a:visited { color: #795cb2; }
   a:hover { text-decoration: underline; }
-  a.new { color: #d33; }
+  a.new { color: #d33; cursor: default; }
 
   #mw-page-base { height: 3.5em; background: #fff; }
   #mw-navigation { position: relative; }
@@ -316,22 +316,22 @@
 </div>
 
 <script>
-/* All current uploaded articles mapped to clean wiki keys */
+/* Exact filenames currently in the repo */
 const ARTICLES = {
-  /* Prevo War — core & conflicts */
+  /* Prevo War */
   "Prevo_War":               { file: "Prevo_War (3).html",               title: "Prevo War",                   group: "Prevo War" },
   "Vrhovi_incident":         { file: "Vrhovi_incident (2).html",         title: "Vrhovi incident",             group: "Prevo War" },
   "Battle_of_Beli_Kamen":    { file: "Battle_of_Beli_Kamen (2).html",    title: "Battle of Beli Kamen",        group: "Prevo War" },
-  "Operation_Zeljezni_Dagh": { file: "Operation_Zeljezni_Dagh (2).html", title: "Operation Zeljezni Dagh",     group: "Prevo War" },
+  "Operation_Zeljezni_Dagh": { file: "Operation_Zeljezni_Dagh (2).html", title: "Operation Željezni Dagh",     group: "Prevo War" },
   "Siege_of_Zlatiborac":     { file: "Siege_of_Zlatiborac (2).html",     title: "Siege of Zlatiborac",         group: "Prevo War" },
   "Battle_of_Niksic_Dagh":   { file: "Battle_of_Niksic_Dagh.html",       title: "Battle of Niksic Dagh",       group: "Prevo War" },
   "Kamen-Gora_incident":     { file: "Kamen-Gora_incident.html",         title: "Kamen-Gora incident",         group: "Prevo War" },
   "Operation_Shield_of_the_East": { file: "Operation_Shield_of_the_East.html", title: "Operation Shield of the East", group: "Prevo War" },
 
-  /* Prevo War — states, factions & people */
+  /* Prevo War — states, factions */
   "Veldan_Peoples_Republic":    { file: "Veldan_Peoples_Republic.html",    title: "Veldan People's Republic",    group: "Prevo War" },
   "Nordan_Socialist_Federation":{ file: "Nordan_Socialist_Federation.html",title: "Nordan Socialist Federation", group: "Prevo War" },
-  "Republic_of_Juzni_Prevoj":   { file: "Republic_of_Juzni_Prevoj.html",   title: "Republic of Južni Prevoj",    group: "Prevo War" },
+  "Republic_of_Juzni_Provoj":   { file: "Republic_of_Juzni_Provoj.html",   title: "Republic of Južni Prevoj",    group: "Prevo War" },
   "Prevoj_Veldan_Front":        { file: "Prevoj_Veldan_Front.html",        title: "Prevoj Veldan Front",         group: "Prevo War" },
   "Peoples_Liberation_Front":   { file: "Peoples_Liberation_Front.html",   title: "People's Liberation Front",   group: "Prevo War" },
 
@@ -376,12 +376,16 @@ for (const [groupName, items] of Object.entries(groups)) {
   portalsEl.appendChild(portal);
 }
 
-/* Flexible normalization: ignores (1)/(2)/(3)/(4), .html, hyphens/underscores/spaces, case, apostrophes */
+/* Transliterate diacritics and normalize spacing/punctuation */
 function normalizeName(str) {
-  return decodeURIComponent(str)
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // ž->z, š->s, ć/č->c, đ->d
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "d")
     .replace(/^\.?\//, "")
-    .replace(/\.html?$/i, "")
-    .replace(/\s*\(\d+\)\s*$/, "")
+    .replace(/\.html?($|#.*)?$/i, "")
+    .replace(/\s*\(\d+\)\s*$/i, "")
     .replace(/['’]/g, "")
     .replace(/[-_ ]+/g, "_")
     .trim()
@@ -396,6 +400,13 @@ for (const key of Object.keys(ARTICLES)) {
 for (const [key, info] of Object.entries(ARTICLES)) {
   NAME_LOOKUP[normalizeName(info.file)] = key;
 }
+
+/* Manual aliases for spelling variations / typos in filenames */
+NAME_LOOKUP["republic_of_juzni_prevoj"] = "Republic_of_Juzni_Provoj";
+NAME_LOOKUP["republic_of_juzni_provoj"] = "Republic_of_Juzni_Provoj";
+NAME_LOOKUP["norland_federation"] = "Nordan_Socialist_Federation";
+NAME_LOOKUP["operation_zeljezni_dagh"] = "Operation_Zeljezni_Dagh";
+NAME_LOOKUP["kamen_gora_incident"] = "Kamen-Gora_incident";
 
 function resolveKeyFromHref(href) {
   if (!href) return null;
@@ -511,48 +522,50 @@ async function loadArticle(key, anchor) {
       bodyEl.appendChild(cats.cloneNode(true));
     }
 
-    // Rewrite ALL internal article links:
-    // handles href="Foo.html", href="Foo", href="#", or <a>Foo</a> with no href
+    // Rewrite all internal links and force them to work on click
     bodyEl.querySelectorAll("a").forEach(a => {
       const rawHref = (a.getAttribute("href") || "").trim();
       const text = (a.textContent || "").trim();
 
-      // Leave external links alone
       if (/^(https?:|mailto:|tel:|\/\/)/i.test(rawHref)) return;
-
-      // Already a routed wiki link
       if (rawHref.startsWith("#/")) return;
-
-      // Inside the TOC / section-number links: keep native scroll anchors
       if (a.closest("#toc") || a.closest(".toc")) return;
 
       let resolved = null;
 
       if (rawHref && rawHref !== "#") {
         if (rawHref.startsWith("#")) {
-          // Could be a section anchor like #Background OR broken article link #Kamen-Gora_incident
           resolved = resolveKeyFromHref(text) || resolveKeyFromHref(rawHref.slice(1));
-          if (!resolved) return; // real in-page anchor -> leave for smooth scroll
+          if (!resolved) return; // real in-page section anchor
         } else {
           resolved = resolveKeyFromHref(rawHref) || resolveKeyFromHref(text);
         }
       } else {
-        // Empty href or href="#": match by visible text
         resolved = resolveKeyFromHref(text);
       }
 
       if (resolved) {
+        a.removeAttribute("onclick");
         a.setAttribute("href", "#/" + resolved);
         a.classList.remove("new");
         a.style.cursor = "pointer";
+        a.addEventListener("click", e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (location.hash === "#/" + resolved) {
+            loadArticle(resolved);
+          } else {
+            location.hash = "#/" + resolved;
+          }
+        });
       } else if (/\.html?($|#)/i.test(rawHref) || rawHref === "#") {
-        // Truly missing article (e.g. "Norland Federation", "Gorski Vrh", "Beli Kamen")
         a.classList.add("new");
         a.removeAttribute("href");
+        a.removeAttribute("onclick");
       }
     });
 
-    // Intercept in-page TOC/section anchors so they don't break the #/ router
+    // Smooth scroll for section links
     bodyEl.querySelectorAll('a[href^="#"]:not([href^="#/"])').forEach(a => {
       a.addEventListener("click", e => {
         const id = a.getAttribute("href").slice(1);
